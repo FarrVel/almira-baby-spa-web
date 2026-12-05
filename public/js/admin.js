@@ -21,26 +21,68 @@ document.addEventListener('DOMContentLoaded', () => {
     const msg = $('.field-error', f);
     if (msg) msg.hidden = !on;
   };
-
+  
   /* ================= LOGIN ================= */
   const loginForm = $('#login-form');
+
   if (loginForm) {
     const alertBox = $('#login-alert');
-    // Server dapat mengarahkan ke login.html?error=1 setelah login gagal
-    if (new URLSearchParams(location.search).get('error')) alertBox.hidden = false;
 
-    loginForm.addEventListener('submit', e => {
+    loginForm.addEventListener('submit', async e => {
       e.preventDefault();
+
       const u = $('#username').value.trim();
       const p = $('#password').value;
+
       setError('f-username', !u);
       setError('f-password', !p);
+
       if (!u || !p) return;
 
-      // TODO: kirim ke server (POST) — verifikasi password ter-hash di server,
-      // buat sesi login, lalu arahkan ke dashboard.html. Jika gagal: alertBox.hidden = false.
-      // Redirect di bawah hanyalah demo tampilan dan TIDAK mengamankan halaman admin.
-      location.href = 'dashboard.html';
+      alertBox.hidden = true;
+
+      const submitButton = loginForm.querySelector(
+        'button[type="submit"]'
+      );
+
+      submitButton.disabled = true;
+
+      try {
+        const response = await fetch('/api/auth', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            username: u,
+            password: p
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          alertBox.textContent = result.message ||
+            'Login gagal. Periksa username dan password.';
+          alertBox.hidden = false;
+          return;
+        }
+
+        // Cookie JWT sudah dibuat oleh server.
+        // Arahkan ke halaman dashboard yang dilindungi API.
+        window.location.replace('/admin/dashboard');
+
+      } catch (error) {
+        console.error('Login error:', error);
+
+        alertBox.textContent =
+          'Tidak dapat terhubung ke server. Silakan coba lagi.';
+        alertBox.hidden = false;
+
+      } finally {
+        submitButton.disabled = false;
+      }
     });
   }
 
