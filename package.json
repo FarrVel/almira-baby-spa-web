@@ -5,8 +5,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "npx serve public",
-    "dev": "vercel dev"
+    "start": "npx serve public"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -15,7 +14,7 @@
     "jsonwebtoken": "^9.0.3"
   },
   "devDependencies": {
-    "vercel": "^39.0.0"
+    "vercel": "^68.6.0"
   },
   "engines": {
     "node": ">=18.x"
