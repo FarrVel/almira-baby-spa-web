@@ -5,13 +5,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vercel dev",
-    "start": "npx serve public"
+    "start": "npx serve public",
+    "dev": "vercel dev"
   },
   "dependencies": {
-    "@libsql/client": "^0.14.0",
-    "@vercel/blob": "^0.27.0",
-    "bcryptjs": "^2.4.3"
+    "@supabase/supabase-js": "^2.120.0",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^18.0.10",
+    "jsonwebtoken": "^9.0.3"
   },
   "devDependencies": {
     "vercel": "^39.0.0"

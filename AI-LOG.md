@@ -24,8 +24,7 @@ Setiap kali anggota kelompok menggunakan AI untuk membantu pembuatan kerangka ha
 | No | Tanggal | Anggota | Berkas / Komponen | Prompt / Tujuan Penggunaan | Hasil & Penjelasan Pemahaman Kode |
 | :-: | :---: | :--- | :--- | :--- | :--- |
 | 1 | 20 Nov 2026 | Farrel Aryasatya Raharjo | Setup Repositori, Struktur Folder, `README.md`, `AI-LOG.md`, `.gitignore`, `.env.example`, `vercel.json`, `package.json` | Membuat inisialisasi awal (*project setup*) sesuai struktur folder proposal, dokumentasi `README.md`, template `AI-LOG.md`, konfigurasi routing `vercel.json`, serta menyiapkan daftar branch proyek. | AI hanya membantu menyiapkan kerangka folder kosong (*placeholder*) dan konfigurasi awal repositori. Seluruh implementasi kode fitur dikerjakan oleh masing-masing anggota kelompok pada branch terkait. |
-| 2 | *DD Mmm 2026* | *[Nama Anggota]* | *[Contoh: `public/js/admin.js`]* | *[Contoh: Membantu fungsi validasi ukuran file foto maks 2MB]* | *[Penjelasan cara kerja kode yang digunakan]* |
-
+| 2 | 5 Des 2026 | Nathan Alden | api/auth | Membantu membuat fungsi autentifikasi | menggunakan jwt dan bcrypt untuk autentifikasi. |
 ---
 
 ## Pemetaan Pemahaman Kode Anggota (Persiapan Ujian Lisan)

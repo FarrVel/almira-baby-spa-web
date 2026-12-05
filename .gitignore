@@ -6,6 +6,7 @@ node_modules/
 # Environment Variables (JANGAN DI-COMMIT)
 .env
 .env.local
+.env.*.local
 .env.development.local
 .env.test.local
 .env.production.local
@@ -13,12 +14,11 @@ node_modules/
 # Vercel Deployment
 .vercel/
 
-# Database Lokal (SQLite)
-*.sqlite
-*.sqlite3
+# Database Lokal (PostgreSQL)
+*.PostgreSQL
 *.db
 *.db-journal
-database/*.sqlite
+database/*.PostgreSQL
 database/*.db
 
 # Logs
@@ -36,3 +36,4 @@ Desktop.ini
 .idea/
 *.swp
 *.swo
+.vercel

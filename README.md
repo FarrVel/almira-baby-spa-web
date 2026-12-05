@@ -19,9 +19,8 @@ Repositori proyek akhir mata kuliah **ER234302 Pemrograman Web (M)** — Semeste
 | No | Nama Lengkap | NRP | Peran Utama | Tanggung Jawab Teknis |
 | :-: | :--- | :---: | :---: | :--- |
 | 1 | **Farrel Aryasatya Raharjo** | `5053251036` | Front-end | Halaman publik statis, integrasi katalog, SEO dasar, responsivitas `360px`, & deployment Vercel |
-| 2 | **Nathan Alden** | `5053251024` | UI/UX Design | Wireframe, desain antarmuka Panel Admin, interaksi form CRUD, & validasi pesan error di halaman |
-| 3 | **Deara Briliana Putri** | `5053251027` | Back-end | Skema database SQLite (Turso/LibSQL), endpoint API serverless (`/api/auth`, `/api/layanan`, `/api/upload`), & keamanan hash password (`bcrypt`) |
-
+| 2 | **Nathan Alden** | `5053251024` | Back-end | Skema database PostgreSQL, endpoint API serverless (`/api/auth`, `/api/layanan`, `/api/upload`), & keamanan hash password (`bcrypt`)
+| 3 | **Deara Briliana Putri** | `5053251027` | UI-UX Design | Wireframe, desain antarmuka Panel Admin, interaksi form CRUD, & validasi pesan error di halaman |
 ---
 
 ## Ringkasan Proyek
@@ -76,11 +75,10 @@ almira-baby-spa-web/
 
 ## Arsitektur Teknis & Mitigasi Deployment Vercel
 
-Proyek ini menggunakan **HTML, CSS, JavaScript**, database **SQLite**, dan di-*deploy* ke **Vercel** (`vercel.app`). Untuk mengantisipasi sifat *ephemeral filesystem* (penyimpanan sementara) pada Serverless Vercel:
+Proyek ini menggunakan **HTML, CSS, JavaScript**, database **PostgreSQL**, dan di-*deploy* ke **Vercel** (`vercel.app`). Untuk mengantisipasi sifat *ephemeral filesystem* (penyimpanan sementara) pada Serverless Vercel:
 
-1. **Database SQLite Permanen (Turso / LibSQL)**:
-   - Menggunakan `@libsql/client` yang 100% kompatibel dengan sintaks SQLite.
-   - Saat pengembangan lokal dapat menggunakan file SQLite lokal (`file:./database/local.db`), sedangkan di produksi Vercel terhubung ke instance gratis **Turso Cloud SQLite** sehingga perubahan CRUD dari Panel Admin tersimpan permanen.
+1. **Database PostgreSQL Permanen**:
+   - Saat pengembangan lokal dapat menggunakan file PostgreSQL lokal (`file:./database/local.db`), sedangkan di produksi Vercel terhubung ke instance gratis **PostgreSQL** sehingga perubahan CRUD dari Panel Admin tersimpan permanen.
 2. **Penyimpanan Unggah Foto Layanan (Vercel Blob / Cloudinary)**:
    - Foto layanan yang diunggah melalui `/api/upload` (format `JPG/PNG`, ukuran maks `2 MB`) disimpan ke **Vercel Blob** (atau Cloudinary Free Tier).
    - URL publik hasil unggahan disimpan ke kolom `foto_path` pada tabel `layanan`.
@@ -110,7 +108,7 @@ Proyek ini menggunakan **HTML, CSS, JavaScript**, database **SQLite**, dan di-*d
 | `develop` | Branch integrasi untuk menggabungkan fitur sebelum dinaikkan ke `main` |
 | `feat/frontend-public` | Pengembangan halaman publik (`index`, `profil`, `layanan`, `kontak`), SEO, dan responsivitas `360px` |
 | `feat/ui-ux-admin` | Pengembangan tampilan & interaksi Panel Admin (`login`, `dashboard`, validasi form inline) |
-| `feat/backend-api-db` | Pengembangan koneksi database SQLite/Turso (`schema.sql`, `seed.sql`) dan endpoint `/api/*` |
+| `feat/backend-api-db` | Pengembangan koneksi database PostgreSQL (`schema.sql`, `seed.sql`) dan endpoint `/api/*` |
 
 ---
 
