@@ -853,3 +853,36 @@ dialog.confirm .dlg-actions {
         transition: none !important;
     }
 }
+
+/* Daftar harga di form tambah/ubah layanan (banyak baris: nama harga + nominal). */
+.harga-list {
+    display: grid;
+    gap: 10px;
+}
+
+.harga-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 150px auto;
+    gap: 8px;
+    align-items: center;
+}
+
+.harga-row .field-error {
+    grid-column: 1 / -1;
+    margin-top: 0;
+}
+
+.harga-row.has-error .input {
+    border-color: var(--error);
+    background: #fff5f5;
+}
+
+.harga-add {
+    margin-top: 10px;
+}
+
+@media (max-width: 560px) {
+    .harga-row {
+        grid-template-columns: minmax(0, 1fr) 120px auto;
+    }
+}

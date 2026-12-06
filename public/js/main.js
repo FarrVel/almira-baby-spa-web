@@ -1,8 +1,9 @@
 /**
  * public/js/main.js
  * 1. Navigasi mobile (hamburger)
- * 2. Halaman Layanan: filter kategori + pencarian
- * 3. Halaman Layanan: modal Reservasi Baby Spa -> dikirim lewat WhatsApp
+ * 2. Halaman Layanan: katalog dimuat dari API (GET /api/layanan) + filter kategori + pencarian
+ * 3. Beranda: harga di kartu bertanda data-layanan disinkronkan dengan API
+ * 4. Halaman Layanan: modal Reservasi Baby Spa -> dikirim lewat WhatsApp
  *    (dibuka oleh tombol apa pun yang punya atribut data-reservasi)
  *
  * Tidak butuh library. Aman dipakai di semua halaman publik:
@@ -12,6 +13,42 @@
   'use strict';
 
   var WA_NUMBER = '6281332487575'; // format internasional tanpa + / 0 di depan
+
+  var KATEGORI_LABEL = { pijat: 'Pijat', spa: 'Spa', terapi: 'Terapi', lainnya: 'Lainnya' };
+
+  // Layanan yang reservasinya lewat modal (kartu diberi lencana + tombol Reservasi).
+  // Dicocokkan lewat nama (huruf besar/kecil diabaikan), sama seperti isi pesan modal yang khusus Baby Spa.
+  var RESERVASI_NAMA = 'baby spa';
+
+  // helper kecil untuk membuat elemen (pakai textContent -> data dari server aman dari XSS)
+  var el = function (tag, attrs, text) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
+    if (text) n.textContent = text;
+    return n;
+  };
+
+  var norm = function (s) { return String(s || '').trim().toLowerCase(); };
+
+  var rupiah = function (n) { return 'Rp' + Number(n).toLocaleString('id-ID'); };
+
+  // "Mulai Rp35.000" bila punya beberapa harga, "Rp85.000" bila harga tunggal
+  var priceText = function (s) {
+    var tiers = s.harga_layanan || [];
+    if (!tiers.length) return '';
+    if (tiers.length === 1) return rupiah(tiers[0].harga);
+    return 'Mulai ' + rupiah(Math.min.apply(null, tiers.map(function (t) { return Number(t.harga); })));
+  };
+
+  // Daftar layanan AKTIF dari server (publik, tanpa login)
+  var fetchServices = function () {
+    return fetch('/api/layanan', { headers: { Accept: 'application/json' } })
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (json) { return Array.isArray(json.data) ? json.data : []; });
+  };
 
   /* ------------------------------------------------------------------
    * 1. NAVIGASI MOBILE
@@ -51,16 +88,19 @@
   }
 
   /* ------------------------------------------------------------------
-   * 2. FILTER & PENCARIAN (layanan.html)
+   * 2. KATALOG LAYANAN (layanan.html)
+   *    Kartu dibuat dari data API, lalu difilter/dicari di sisi browser.
    * ---------------------------------------------------------------- */
   var catalog = document.querySelector('.catalog');
 
   if (catalog) {
-    var cards = Array.prototype.slice.call(catalog.querySelectorAll('.card'));
+    var reserveBox = document.querySelector('.reserve');
     var chips = Array.prototype.slice.call(document.querySelectorAll('.chip[data-filter]'));
     var searchInput = document.getElementById('search');
     var noResult = document.querySelector('.no-result');
     var activeFilter = 'semua';
+    var cards = [];
+    var loading = false;
 
     var applyFilter = function () {
       var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
@@ -75,7 +115,7 @@
         if (visible) shown++;
       });
 
-      if (noResult) noResult.classList.toggle('show', shown === 0);
+      if (noResult) noResult.classList.toggle('show', cards.length > 0 && shown === 0);
     };
 
     chips.forEach(function (chip) {
@@ -91,23 +131,151 @@
     });
 
     if (searchInput) searchInput.addEventListener('input', applyFilter);
+
+    // Catatan boleh ditulis admin di deskripsi dengan awalan "Catatan:" -> tampil sebagai kotak catatan
+    var splitNote = function (text) {
+      var i = String(text || '').search(/Catatan\s*:/i);
+      if (i === -1) return { desc: String(text || '').trim(), note: '' };
+      return { desc: text.slice(0, i).trim(), note: text.slice(i).trim() };
+    };
+
+    var isReservasi = function (s) { return norm(s.nama_layanan) === RESERVASI_NAMA; };
+
+    var buildCard = function (s) {
+      var tiers = s.harga_layanan || [];
+      var parts = splitNote(s.deskripsi);
+      var card = el('article', { 'class': 'card', 'data-cat': s.kategori });
+
+      if (s.foto_path) {
+        card.appendChild(el('img', {
+          'class': 'ph', src: s.foto_path, alt: s.alt_text || s.nama_layanan, loading: 'lazy'
+        }));
+      }
+      card.appendChild(el('span', { 'class': 'tag' }, KATEGORI_LABEL[s.kategori] || s.kategori));
+
+      var title = el('div', { 'class': 'card-title' });
+      title.appendChild(el('h3', null, s.nama_layanan));
+      if (isReservasi(s)) title.appendChild(el('span', { 'class': 'badge' }, 'Wajib Reservasi'));
+      card.appendChild(title);
+
+      if (parts.desc) card.appendChild(el('p', { 'class': 'card-desc' }, parts.desc));
+
+      // Banyak harga -> daftar; harga tunggal -> tampil di bagian bawah kartu
+      if (tiers.length > 1) {
+        var list = el('ul', { 'class': 'price-list' });
+        tiers.forEach(function (t) {
+          var li = el('li');
+          li.appendChild(el('span', null, t.nama_harga));
+          li.appendChild(el('span', null, rupiah(t.harga)));
+          list.appendChild(li);
+        });
+        card.appendChild(list);
+      }
+
+      if (parts.note) card.appendChild(el('p', { 'class': 'note' }, parts.note));
+
+      var foot = el('div', { 'class': 'card-foot' });
+      foot.appendChild(tiers.length === 1 ? el('span', { 'class': 'price' }, rupiah(tiers[0].harga)) : el('span'));
+      if (isReservasi(s)) {
+        foot.appendChild(el('button', { type: 'button', 'class': 'btn btn-sm', 'data-reservasi': '' }, 'Reservasi Baby Spa'));
+      } else {
+        foot.appendChild(el('a', {
+          'class': 'btn btn-sm', target: '_blank', rel: 'noopener',
+          href: 'https://wa.me/' + WA_NUMBER + '?text=' +
+            encodeURIComponent('Halo Almira, saya ingin tanya layanan ' + s.nama_layanan)
+        }, 'Tanya via WA'));
+      }
+      card.appendChild(foot);
+      return card;
+    };
+
+    var clearCatalog = function () {
+      while (catalog.firstChild) catalog.removeChild(catalog.firstChild);
+      cards = [];
+    };
+
+    // Pesan di tengah katalog: memuat / kosong / gagal (dengan tombol Coba lagi)
+    var showState = function (message, withRetry) {
+      clearCatalog();
+      var box = el('div', { 'class': 'catalog-state', role: 'status' });
+      box.appendChild(el('p', null, message));
+      if (withRetry) {
+        var actions = el('div', { 'class': 'catalog-state-actions' });
+        var retry = el('button', { type: 'button', 'class': 'btn btn-sm' }, 'Coba lagi');
+        retry.addEventListener('click', loadCatalog);
+        actions.appendChild(retry);
+        actions.appendChild(el('a', {
+          'class': 'btn btn-sm btn-outline', href: 'https://wa.me/' + WA_NUMBER, target: '_blank', rel: 'noopener'
+        }, 'Hubungi via WhatsApp'));
+        box.appendChild(actions);
+      }
+      catalog.appendChild(box);
+      if (noResult) noResult.classList.remove('show');
+    };
+
+    var loadCatalog = function () {
+      if (loading) return;
+      loading = true;
+      catalog.setAttribute('aria-busy', 'true');
+      showState('Memuat layanan...');
+      if (reserveBox) reserveBox.hidden = true;
+
+      fetchServices()
+        .then(function (services) {
+          if (!services.length) {
+            showState('Belum ada layanan yang tersedia saat ini.');
+            return;
+          }
+          clearCatalog();
+          cards = services.map(buildCard);
+          cards.forEach(function (card) { catalog.appendChild(card); });
+          // Ajakan reservasi hanya tampil bila layanan yang bisa direservasi memang aktif
+          if (reserveBox) reserveBox.hidden = !services.some(isReservasi);
+          applyFilter();
+        })
+        .catch(function () {
+          showState('Layanan belum dapat dimuat. Periksa koneksi internet Anda, lalu coba lagi.', true);
+          if (reserveBox) reserveBox.hidden = false; // reservasi lewat WhatsApp tidak butuh API
+        })
+        .then(function () {
+          loading = false;
+          catalog.setAttribute('aria-busy', 'false');
+        });
+    };
+
+    loadCatalog();
   }
 
   /* ------------------------------------------------------------------
-   * 3. MODAL RESERVASI BABY SPA (layanan.html)
+   * 3. HARGA DI BERANDA (index.html)
+   *    Kartu bertanda data-layanan="Nama Layanan": harganya mengikuti API.
+   *    Layanan yang sudah dinonaktifkan/dihapus disembunyikan dari beranda.
+   *    Bila API gagal, tampilan statis di HTML dibiarkan apa adanya.
    * ---------------------------------------------------------------- */
-  if (document.querySelector('[data-reservasi]')) {
+  var featured = Array.prototype.slice.call(document.querySelectorAll('.card[data-layanan]'));
+
+  if (featured.length) {
+    fetchServices()
+      .then(function (services) {
+        featured.forEach(function (card) {
+          var name = norm(card.getAttribute('data-layanan'));
+          var s = services.filter(function (x) { return norm(x.nama_layanan) === name; })[0];
+          if (!s) { card.hidden = true; return; }
+          var priceEl = card.querySelector('.price');
+          var text = priceText(s);
+          if (priceEl && text) priceEl.textContent = text;
+        });
+      })
+      .catch(function () { /* biarkan harga statis */ });
+  }
+
+  /* ------------------------------------------------------------------
+   * 4. MODAL RESERVASI BABY SPA (layanan.html)
+   * ---------------------------------------------------------------- */
+  if (catalog || document.querySelector('[data-reservasi]')) {
     var overlay = null;
     var lastFocus = null;
     var form, fields = {};
-
-    // helper kecil untuk membuat elemen (pakai textContent -> aman dari XSS)
-    var el = function (tag, attrs, text) {
-      var n = document.createElement(tag);
-      if (attrs) Object.keys(attrs).forEach(function (k) { n.setAttribute(k, attrs[k]); });
-      if (text) n.textContent = text;
-      return n;
-    };
 
     var makeField = function (id, label, control, hint) {
       var wrap = el('div', { 'class': 'field', 'data-field': id });
@@ -302,12 +470,13 @@
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     });
 
-    // Semua tombol ber-atribut data-reservasi membuka form
-    document.querySelectorAll('[data-reservasi]').forEach(function (btn) {
-      btn.addEventListener('click', function (e) {
-        e.preventDefault();
-        openModal(btn);
-      });
+    // Semua tombol ber-atribut data-reservasi membuka form.
+    // Memakai delegasi klik karena tombol di kartu baru dibuat setelah data API tiba.
+    document.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-reservasi]') : null;
+      if (!btn) return;
+      e.preventDefault();
+      openModal(btn);
     });
   }
 })();
