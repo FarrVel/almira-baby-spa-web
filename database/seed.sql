@@ -13,32 +13,32 @@ INSERT INTO public.layanan (nama_layanan, kategori, deskripsi, foto_path, alt_te
 (
     'Baby & Kids Massage', 'pijat',
     'Pijat lembut untuk bayi hingga anak-anak, disesuaikan dengan tahapan usianya. Membantu si kecil lebih rileks dan nyaman serta mendukung tumbuh kembangnya.',
-    '/assets/images/babymassage.webp', 'Pijat lembut untuk bayi dan anak', TRUE
+    'https://omkubuuvzcpihxktbeuy.supabase.co/storage/v1/object/public/layanan-foto/babymassage.webp', 'Pijat lembut untuk bayi dan anak', TRUE
 ),
 (
     'Baby Spa', 'spa',
     'Rangkaian relaksasi lengkap untuk bayi usia 3 bulan–1 tahun: senam ringan (gymball), berenang, mandi air hangat, dan pijat bayi. Melatih motorik dan kekuatan otot sejak dini.',
-    '/assets/images/babyswim.webp', 'Bayi berenang di baby spa', TRUE
+    'https://omkubuuvzcpihxktbeuy.supabase.co/storage/v1/object/public/layanan-foto/babyspa.webp', 'Bayi berenang di baby spa', TRUE
 ),
 (
     'Kids Spa', 'spa',
     'Pengalaman spa yang menyenangkan untuk anak usia 2 tahun ke atas. Sudah termasuk pijat relaksasi, masker coklat, berendam bubble, mandi bilas, dan nail art.',
-    '/assets/images/kidsspa.webp', 'Anak berendam bubble di kids spa', TRUE
+    'https://omkubuuvzcpihxktbeuy.supabase.co/storage/v1/object/public/layanan-foto/kidsspa.webp', 'Anak berendam bubble di kids spa', TRUE
 ),
 (
     'Massage Terapi', 'pijat',
     'Pijat kesehatan untuk membantu meredakan keluhan ringan pada anak dengan teknik yang aman dan menenangkan. Catatan: anak usia di atas 3 tahun dikenakan biaya tambahan Rp10.000.',
-    '/assets/images/kidsmassage.webp', 'Terapi pijat untuk anak', TRUE
+    'https://omkubuuvzcpihxktbeuy.supabase.co/storage/v1/object/public/layanan-foto/kidsmassage.webp', 'Terapi pijat untuk anak', TRUE
 ),
 (
     'Paket Selapan', 'terapi',
     'Paket perawatan tradisional untuk menyambut selapan (35 hari) si kecil: cukur rambut, mandi bilas, bersihkan lidah dan telinga, pijat lembut, dan potong kuku.',
-    '/assets/images/selapan.webp', 'Paket perawatan selapan bayi', TRUE
+    'https://omkubuuvzcpihxktbeuy.supabase.co/storage/v1/object/public/layanan-foto/selapan.webp', 'Paket perawatan selapan bayi', TRUE
 ),
 (
     'Layanan Lain-lain', 'lainnya',
     'Perawatan tambahan satuan yang praktis dan higienis.',
-    '/assets/images/lain.webp', 'Perawatan tambahan satuan', TRUE
+    'https://omkubuuvzcpihxktbeuy.supabase.co/storage/v1/object/public/layanan-foto/lain.webp', 'Perawatan tambahan satuan', TRUE
 );
 
 -- ----------------------------------------------------------------------------

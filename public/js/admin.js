@@ -346,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
         selectedFile = null;
         setError('f-foto', true, message);
       };
-      if (!['image/jpeg', 'image/png'].includes(f.type)) return reject('Format foto harus JPG atau PNG.');
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) return reject('Format foto harus JPG, PNG, atau WebP.');
       if (f.size > MAX_FOTO_BYTES) return reject('Ukuran foto maksimal 2 MB.');
       selectedFile = f;
       showPreview(URL.createObjectURL(f));
