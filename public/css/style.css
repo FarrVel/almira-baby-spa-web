@@ -1507,3 +1507,18 @@ body.modal-open {
         transform: none;
     }
 }
+
+.catalog-state {
+    grid-column: 1 / -1;
+    padding: 48px 0;
+    text-align: center;
+    color: var(--ink-soft);
+}
+
+.catalog-state-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 16px;
+}
