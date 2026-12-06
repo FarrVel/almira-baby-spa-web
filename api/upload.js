@@ -33,6 +33,10 @@ function detectImage(buffer) {
     if (buffer.length >= 8 && buffer.subarray(0, 8).equals(PNG_SIGNATURE)) {
         return { ext: 'png', contentType: 'image/png' };
     }
+    // WebP: "RIFF" + 4 byte ukuran + "WEBP"
+    if (buffer.length >= 12 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP') {
+        return { ext: 'webp', contentType: 'image/webp' };
+    }
     return null;
 }
 
@@ -92,10 +96,10 @@ export default async function handler(req, res) {
         if (tooLarge || (buffer && buffer.length > MAX_BYTES)) {
             throw new UploadError('Ukuran foto maksimal 2 MB.');
         }
-        if (!buffer || buffer.length === 0) throw new UploadError('Foto wajib diunggah (JPG/PNG, maks. 2 MB).');
+        if (!buffer || buffer.length === 0) throw new UploadError('Foto wajib diunggah (JPG/PNG/WebP, maks. 2 MB).');
 
         const image = detectImage(buffer);
-        if (!image) throw new UploadError('Format foto harus JPG atau PNG.');
+        if (!image) throw new UploadError('Format foto harus JPG, PNG, atau WebP.');
 
         // Nama file diacak: tidak bisa ditebak dan tidak menimpa foto lain.
         const objectPath = `${randomUUID()}.${image.ext}`;
