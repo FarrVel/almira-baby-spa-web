@@ -82,7 +82,7 @@ document.addEventListener('DOMContentLoaded', () => {
     logout.addEventListener('click', async e => {
       e.preventDefault();
       await api('/api/auth', { method: 'DELETE' });
-      location.replace('/admin');
+      location.replace('/admin/login');
     });
   }
 
