@@ -871,6 +871,13 @@ section {
     border-radius: var(--r-lg);
 }
 
+.about img.ph {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: none;
+}
+
 .about h2 {
     font-size: clamp(24px, 3.2vw, 30px);
     font-weight: 700;
