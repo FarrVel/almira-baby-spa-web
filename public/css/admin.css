@@ -868,6 +868,15 @@ dialog.confirm .dlg-actions {
 }
 
 /* Daftar harga di form tambah/ubah layanan (banyak baris: nama harga + nominal). */
+.sidebar-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    /* Ganti ke 'contain' jika logo terpotong */
+    background-color: #ffffff;
+}
+
 .harga-list {
     display: grid;
     gap: 10px;
